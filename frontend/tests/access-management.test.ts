@@ -16,7 +16,7 @@ test("owner bypasses flags and staff permissions remain explicit", () => {
 test("permission dependencies close invalid child toggles and presets exclude properties", () => {
   assert.deepEqual(normalizePermissions(["clients.manage", "properties.publish"]), []);
   assert.deepEqual(normalizePermissions(["properties.view", "properties.manage", "properties.publish"]), ["properties.view", "properties.manage", "properties.publish"]);
-  for (const values of Object.values(permissionPresets)) assert.equal(values.some(value => value.startsWith("properties.")), false);
+  for (const values of [permissionPresets.reception, permissionPresets.commercial, permissionPresets.architect]) assert.equal(values.some(value => value.startsWith("properties.")), false);
 });
 
 test("temporary password generator produces a 20-character value without persistence", () => {

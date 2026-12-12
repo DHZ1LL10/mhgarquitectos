@@ -9,6 +9,8 @@ export const permissionOrder: Permission[] = [
 export const permissionPresets = {
   reception: ["dashboard.view", "clients.view", "clients.manage", "appointments.view", "appointments.manage"],
   commercial: ["dashboard.view", "clients.view", "clients.manage", "appointments.view", "appointments.manage", "kitchens.view"],
+  content: ["dashboard.view", "properties.view", "properties.manage", "properties.publish", "projects.manage"],
+  architect: ["dashboard.view", "appointments.view", "appointments.manage", "kitchens.view"],
   operations: ["dashboard.view", "appointments.view", "appointments.manage", "kitchens.view"],
 } satisfies Record<string, Permission[]>;
 
@@ -38,7 +40,7 @@ export function accessLabel(user: User): string {
   if (user.role === "owner") return "Propietario";
   for (const [key, permissions] of Object.entries(permissionPresets)) {
     if (permissionOrder.filter(item => user.permissions.includes(item)).join() === permissions.join()) {
-      return key === "reception" ? "Recepción" : key === "commercial" ? "Comercial" : "Operaciones";
+      return key === "reception" ? "Recepción" : key === "commercial" ? "Comercial" : key === "content" ? "Contenido" : key === "architect" ? "Arquitecto" : "Operaciones";
     }
   }
   return "Personalizado";
