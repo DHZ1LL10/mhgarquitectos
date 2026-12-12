@@ -111,3 +111,20 @@ def test_cloud_settings_allow_disabled_uploads_but_reject_partial_config():
     assert settings.media_max_file_bytes == 8 * 1024 * 1024
     with pytest.raises(ValidationError):
         Settings(_env_file=None, db_password="test-only", cloudinary_cloud_name="test")
+
+
+def test_provider_failure_is_controlled_and_does_not_expose_sdk_message(monkeypatch, caplog):
+    import cloudinary.exceptions
+    import cloudinary.uploader
+
+    from app.media.provider import CloudinaryProvider
+
+    def fail(*args, **kwargs):
+        raise cloudinary.exceptions.Error("sensitive-provider-message")
+
+    monkeypatch.setattr(cloudinary.uploader, "upload", fail)
+    with pytest.raises(HTTPException) as error:
+        CloudinaryProvider("test", "dummy", "dummy").upload(png(), "mhg/test/projects/test")
+    assert error.value.status_code == 503
+    assert "sensitive-provider-message" not in caplog.text
+    assert "sensitive-provider-message" not in error.value.detail

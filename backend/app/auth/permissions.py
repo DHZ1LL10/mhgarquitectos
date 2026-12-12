@@ -11,7 +11,10 @@ Permission = Literal[
     "properties.view",
     "properties.manage",
     "properties.publish",
+    "projects.view",
     "projects.manage",
+    "projects.publish",
+    "appointments.manage_assigned",
 ]
 
 PERMISSIONS: frozenset[str] = frozenset(get_args(Permission))
@@ -24,6 +27,9 @@ DEFAULT_STAFF_PERMISSIONS: tuple[str, ...] = (
 )
 
 DEPENDENCIES: dict[str, frozenset[str]] = {
+    "projects.manage": frozenset({"projects.view"}),
+    "projects.publish": frozenset({"projects.view", "projects.manage"}),
+    "appointments.manage_assigned": frozenset({"appointments.view"}),
     "clients.manage": frozenset({"clients.view"}),
     "appointments.manage": frozenset({"appointments.view"}),
     "properties.manage": frozenset({"properties.view"}),

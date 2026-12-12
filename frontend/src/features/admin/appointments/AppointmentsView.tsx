@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { AssignmentFilter } from "../shared/Assignment";
+import { useAdminSession } from "../shared/session";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { appointmentLabels } from "../contracts";
@@ -14,13 +16,16 @@ import styles from "../admin.module.css";
 const statuses: AppointmentStatus[] = ["requested", "pending_confirmation", "confirmed", "completed", "cancelled"];
 
 export default function AppointmentsView() {
+  const { user } = useAdminSession();
+  const [scope, setScope] = useState(user.role !== "owner" && user.permissions.includes("appointments.manage_assigned") ? "mine" : "all");
+  const [assignee, setAssignee] = useState("");
   const params = useSearchParams();
   const router = useRouter();
   const view = params.get("vista") === "agenda" ? "agenda" : "lista";
   const status = params.get("estado") || "all";
   const period = params.get("periodo") || "all";
   const selectedWeek = parseWeekStart(params.get("semana"));
-  const query = useAdminQuery<Appointment[]>("/admin/appointments?limit=100&offset=0");
+  const query = useAdminQuery<Appointment[]>(`/admin/appointments?limit=100&offset=0&scope=${scope}${assignee ? `&assigned_user_id=${assignee}` : ""}`);
   const items = useMemo(() => (query.data || []).filter(item => {
     const date = effectiveAppointmentDate(item);
     return (status === "all" || item.status === status) && (period === "all" || (period === "today" && isToday(date)) || (period === "upcoming" && date >= new Date() && item.status === "confirmed"));
@@ -28,6 +33,7 @@ export default function AppointmentsView() {
   const href = (changes: Record<string, string>) => { const next = new URLSearchParams(params.toString()); Object.entries(changes).forEach(([key, value]) => value === "all" ? next.delete(key) : next.set(key, value)); const search = next.toString(); return `/admin/citas${search ? `?${search}` : ""}`; };
 
   return <>
+    <AssignmentFilter scope={scope} setScope={setScope} assignee={assignee} setAssignee={setAssignee}/>
     <PageHeader eyebrow="Agenda comercial" title="Citas" description="Confirma visitas, ajusta horarios y consulta la carga semanal." actions={<button className={styles.secondaryButton} onClick={() => void query.reload()}>Actualizar</button>}/>
     <nav className={styles.tabs} aria-label="Vista de citas"><Link className={view === "lista" ? styles.activeTab : ""} href={href({ vista: "lista" })}>Lista</Link><Link className={view === "agenda" ? styles.activeTab : ""} href={href({ vista: "agenda" })}>Agenda semanal</Link></nav>
     <div className={styles.tableTools}><select className={styles.filterSelect} value={status} onChange={event => router.push(href({ estado: event.target.value }))} aria-label="Filtrar estado"><option value="all">Todos los estados</option>{statuses.map(item => <option value={item} key={item}>{appointmentLabels[item]}</option>)}</select><select className={styles.filterSelect} value={period} onChange={event => router.push(href({ periodo: event.target.value }))} aria-label="Filtrar periodo"><option value="all">Todas las fechas</option><option value="today">Hoy</option><option value="upcoming">Próximas confirmadas</option></select></div>

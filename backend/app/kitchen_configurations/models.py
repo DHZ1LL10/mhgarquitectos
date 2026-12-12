@@ -1,6 +1,7 @@
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,7 +11,14 @@ from app.db import Base
 
 class KitchenConfiguration(IdentityTimestamps, Base):
     __tablename__ = "kitchen_configurations"
+    assigned_user_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("admin_users.id", ondelete="SET NULL"), index=True
+    )
     __table_args__ = (
+        CheckConstraint(
+            "workflow_status IS NULL OR workflow_status IN ('pending', 'in_progress', 'completed')",
+            name="ck_kitchen_workflow_status",
+        ),
         CheckConstraint("selection_version >= 1", name="ck_kitchen_selection_version"),
         CheckConstraint(
             "(latitude IS NULL) = (longitude IS NULL)", name="ck_kitchen_coordinates_pair"
@@ -25,6 +33,7 @@ class KitchenConfiguration(IdentityTimestamps, Base):
         ),
     )
     current_situation: Mapped[str] = mapped_column(String(200), nullable=False)
+    workflow_status: Mapped[str | None] = mapped_column(String(20))
     interior_board: Mapped[dict] = mapped_column(JSONB, nullable=False)
     exterior_fronts: Mapped[dict] = mapped_column(JSONB, nullable=False)
     hardware: Mapped[dict] = mapped_column(JSONB, nullable=False)

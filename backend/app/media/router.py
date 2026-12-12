@@ -77,10 +77,10 @@ def entity(db, actor, kind, id):
     item = db.scalar(select(model).where(model.id == id).with_for_update())
     if item is None:
         raise HTTPException(404, "Contenido no encontrado.")
-    if (
-        kind == "properties"
-        and item.status == PropertyStatus.published
-        and not has_permission(actor.role, actor.permissions, "properties.publish")
+    if item.status == PropertyStatus.published and not has_permission(
+        actor.role,
+        actor.permissions,
+        "projects.publish" if kind == "projects" else "properties.publish",
     ):
         raise HTTPException(403, "Se requiere permiso para publicar.")
     return item

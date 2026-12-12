@@ -39,7 +39,7 @@ export default function PropertyForm({ initial, gallery, media, saving, canPubli
     if (issues.length) { setPublicationError(`Completa antes de publicar: ${issues.join(", ")}.`); setStep(5); return; }
     setPublicationError(""); await onSave(propertyInput(draft));
   }
-  const completed = [Boolean(draft.title.trim() && draft.description.trim()), Object.values(draft.location).every(value => value.trim()), draft.features.area_m2 > 0, Number(draft.price) > 0, Boolean((gallery ?? draft.images).length), publicationIssues({ ...draft, images: gallery ?? draft.images }).length === 0];
+  const completed = [Boolean(draft.title.trim() && draft.description.trim()), Object.values(draft.location).every(value => value.trim()), draft.features.area_m2 > 0, Number(draft.price) > 0, Boolean((gallery ?? draft.images).length), Boolean(media) && publicationIssues({ ...draft, images: gallery ?? draft.images }).length === 0];
   const formattedPrice = Number(draft.price) > 0 ? currency(draft.price, draft.currency) : "Define el precio público";
 
   return <form ref={formRef} noValidate className={styles.propertyEditor} onSubmit={submit}>

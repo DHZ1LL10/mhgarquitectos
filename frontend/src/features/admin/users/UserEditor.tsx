@@ -11,10 +11,10 @@ import styles from "../admin.module.css";
 const modules: { title: string; description: string; items: { permission: Permission; label: string; depends?: Permission }[] }[] = [
   { title: "Inicio", description: "Resumen operativo sin revelar módulos no autorizados.", items: [{ permission: "dashboard.view", label: "Puede ver Inicio" }] },
   { title: "Clientes", description: "Consultar solicitudes y actualizar seguimiento comercial.", items: [{ permission: "clients.view", label: "Puede ver Clientes" }, { permission: "clients.manage", label: "Puede gestionar clientes", depends: "clients.view" }] },
-  { title: "Citas", description: "Consultar agenda, confirmar horarios y actualizar visitas.", items: [{ permission: "appointments.view", label: "Puede ver Citas" }, { permission: "appointments.manage", label: "Puede gestionar citas", depends: "appointments.view" }] },
+  { title: "Citas", description: "Consultar agenda, confirmar horarios y actualizar visitas.", items: [{ permission: "appointments.view", label: "Puede ver Citas" }, { permission: "appointments.manage_assigned", label: "Gestionar sólo citas asignadas", depends: "appointments.view" }, { permission: "appointments.manage", label: "Puede gestionar citas", depends: "appointments.view" }] },
   { title: "Cocinas", description: "Consultar configuraciones y selecciones del cliente.", items: [{ permission: "kitchens.view", label: "Puede ver Cocinas" }] },
   { title: "Propiedades", description: "Separar edición y publicación del catálogo.", items: [{ permission: "properties.view", label: "Puede ver Propiedades" }, { permission: "properties.manage", label: "Puede editar propiedades", depends: "properties.view" }, { permission: "properties.publish", label: "Puede publicar propiedades", depends: "properties.manage" }] },
-  { title: "Proyectos", description: "Administrar portfolio y fotos.", items: [{ permission: "projects.manage", label: "Puede gestionar proyectos" }] },
+  { title: "Proyectos", description: "Administrar portfolio y fotos.", items: [{ permission: "projects.view", label: "Consultar proyectos" }, { permission: "projects.manage", label: "Editar borradores y fotografías", depends: "projects.view" }, { permission: "projects.publish", label: "Publicar y editar publicados", depends: "projects.manage" }] },
 ];
 export default function UserEditor({ id }: { id?: string }) {
   const query = useAdminQuery<User>(id ? `/admin/users/${id}` : null);

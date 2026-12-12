@@ -54,5 +54,5 @@ test("Admin workflows use shared incremental media and expose project permission
   assert.match(editor, /MediaEditor kind="properties"/);
   assert.match(read("../src/features/admin/projects/ProjectEditor.tsx"), /MediaEditor kind="projects"/);
   assert.match(read("../src/features/admin/shared/MediaEditor.tsx"), /new UploadQueue/);
-  assert.match(read("../src/features/admin/layout/AdminShell.tsx"), /projects.manage/);
+  assert.match(read("../src/features/admin/layout/AdminShell.tsx"), /projects.view/);
 });

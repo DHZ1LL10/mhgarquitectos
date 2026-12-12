@@ -28,6 +28,17 @@ test("temporary password generator produces a 20-character value without persist
   assert.match(editor, /no se volverá a mostrar/i);
 });
 
+test("operator presets separate content from architect and granular project permissions", () => {
+  assert.ok(permissionPresets.content.includes("projects.publish"));
+  assert.ok(permissionPresets.content.includes("properties.publish"));
+  assert.ok(!permissionPresets.content.some(p => /^(clients|appointments|kitchens)\./.test(p)));
+  assert.ok(permissionPresets.architect.includes("appointments.manage_assigned"));
+  assert.ok(!permissionPresets.architect.some(p => /^(clients|properties|projects)\./.test(p)));
+  assert.deepEqual(normalizePermissions(["projects.publish", "projects.manage"]), []);
+  assert.match(source("src/features/admin/appointments/AppointmentDetailView.tsx"), /item.assigned_user_id === user.id/);
+  assert.match(source("src/features/admin/shared/Assignment.tsx"), /user.role === "owner"/);
+});
+
 test("first-login flow redirects and backend-shaped UI exposes permission guards", () => {
   const login = source("src/features/admin/Login.tsx");
   const session = source("src/features/admin/shared/session.tsx");

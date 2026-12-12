@@ -1,7 +1,8 @@
 import enum
 from datetime import datetime
+from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, Index, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.common import IdentityTimestamps, db_enum
@@ -18,6 +19,9 @@ class AppointmentStatus(str, enum.Enum):
 
 class Appointment(IdentityTimestamps, Base):
     __tablename__ = "appointments"
+    assigned_user_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("admin_users.id", ondelete="SET NULL"), index=True
+    )
     __table_args__ = (
         CheckConstraint(
             "(latitude IS NULL) = (longitude IS NULL)", name="ck_appointments_coordinates_pair"
