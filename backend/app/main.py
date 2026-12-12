@@ -45,6 +45,7 @@ def create_app(configuration: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Content-Type", "X-MHG-Admin", "Idempotency-Key"],
         allow_credentials=True,
+        expose_headers=["Retry-After"],
     )
     application.add_middleware(SecurityHeadersMiddleware)
     application.add_middleware(

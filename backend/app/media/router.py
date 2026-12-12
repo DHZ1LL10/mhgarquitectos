@@ -4,11 +4,13 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from pydantic import Field
 from sqlalchemy import select
 
 from app.auth.audit import record_audit
 from app.auth.permissions import has_permission
 from app.auth.security import consume_public_budget
+from app.common import InputModel
 from app.dependencies import AuthenticatedUser, Configuration, Database
 from app.media.models import MediaCleanup
 from app.media.provider import CloudinaryProvider, MediaProvider, media_folder
@@ -17,6 +19,30 @@ from app.projects.models import Project, ProjectImage
 from app.properties.models import Property, PropertyImage, PropertyStatus
 
 router = APIRouter(prefix="/admin/media", tags=["Media"])
+
+
+class ImageOrder(InputModel):
+    ids: list[UUID] = Field(max_length=200)
+
+
+@router.post("/{kind}/{id}/reorder")
+def reorder(kind: str, id: UUID, payload: ImageOrder, db: Database, actor: AuthenticatedUser):
+    item = entity(db, actor, kind, id)
+    model = ProjectImage if kind == "projects" else PropertyImage
+    fk = model.project_id if kind == "projects" else model.property_id
+    images = {image.id: image for image in db.scalars(select(model).where(fk == id))}
+    if len(payload.ids) != len(set(payload.ids)) or set(payload.ids) != set(images):
+        raise HTTPException(409, "La galería cambió. Actualiza antes de reordenar.")
+    field = "sort_order" if kind == "projects" else "position"
+    base = max((getattr(image, field) for image in images.values()), default=0) + 1
+    for index, image_id in enumerate(payload.ids):
+        setattr(images[image_id], field, base + index)
+    db.flush()
+    for index, image_id in enumerate(payload.ids):
+        setattr(images[image_id], field, index)
+    audit_media(db, actor, kind, item, "images_reordered")
+    db.commit()
+    return {"ok": True}
 
 
 def audit_media(db, actor, kind, item, operation):
