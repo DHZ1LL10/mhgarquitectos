@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { adminApi } from "./api-client";
 import { initialSessionError } from "./auth-state";
 import { parseUser } from "./contracts";
-import styles from "../properties/styles/admin.module.css";
+import styles from "./admin.module.css";
 
 export default function Login() {
   const router = useRouter();
@@ -22,11 +22,12 @@ export default function Login() {
     catch (error) { setError(error instanceof Error ? error.message : "No se pudo iniciar sesión."); }
     finally { setBusy(false); }
   }
-  return <main className={styles.shell}><div className={styles.container}><a href="/">Volver al sitio</a><h1 className={styles.heading}>Acceso administrativo</h1><section className={styles.panel}>
-    {error && <p role="alert" className={styles.errors}>{error}</p>}
+  return <main className={styles.loginShell}><aside className={styles.loginVisual} aria-hidden="true"><strong>MHG Arquitectos</strong></aside><section className={styles.loginContent}><div>
+    <p>MHG Arquitectos · Centro de operaciones</p><h1>Acceso administrativo</h1>
+    {error && <p role="alert" className={styles.errorNotice}>{error}</p>}
     <form className={styles.form} onSubmit={submit}>
-      <label className={styles.field}>Email<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
+      <label className={styles.field}>Correo electrónico<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
       <label className={styles.field}>Contraseña<input name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
-      <button className={styles.button} disabled={busy}>{busy ? "Iniciando sesión…" : "Iniciar sesión"}</button>
-    </form></section></div></main>;
+      <button className={styles.primaryButton} disabled={busy}>{busy ? "Iniciando sesión…" : "Iniciar sesión"}</button>
+    </form><a className={styles.backLink} href="/">← Volver al sitio</a></div></section></main>;
 }
