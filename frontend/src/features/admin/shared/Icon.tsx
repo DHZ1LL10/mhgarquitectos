@@ -1,4 +1,4 @@
-type IconName = "home" | "clients" | "users" | "calendar" | "kitchen" | "building" | "menu" | "logout" | "arrow" | "search" | "phone" | "mail" | "message" | "map" | "edit" | "clock";
+type IconName = "home" | "clients" | "users" | "calendar" | "kitchen" | "building" | "menu" | "logout" | "arrow" | "search" | "phone" | "mail" | "message" | "map" | "edit" | "clock" | "upload";
 
 const paths: Record<IconName, React.ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M9 20v-6h6v6"/></>,
@@ -16,6 +16,7 @@ const paths: Record<IconName, React.ReactNode> = {
   message: <><path d="M20 15a4 4 0 0 1-4 4H8l-5 3 1.5-5A7 7 0 0 1 3 12V8a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4z"/><path d="M8 10h8M8 14h5"/></>,
   map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></>,
   edit: <><path d="m14 5 5 5M4 20l4.5-1 10-10a2 2 0 0 0-5-5l-10 10z"/></>,
+  upload: <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/>,
   clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
 };
 

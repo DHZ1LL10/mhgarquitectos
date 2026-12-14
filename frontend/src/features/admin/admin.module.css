@@ -110,3 +110,101 @@
 .formNav button { min-height:44px; flex-shrink:0; border:1px solid #c5d0c9; border-radius:8px; padding:8px 12px; color:#173f29; background:white; cursor:pointer; }
 .formNav button[aria-current=step] { background:#173f29; color:white; }.formSection[hidden] { display:none; }
 @media(max-width:760px){.formActions{flex-wrap:wrap;bottom:0}.formActions>span{flex-basis:100%}.fieldGrid{grid-template-columns:1fr}.mainContent{padding:16px}.sidebarNav a{min-height:48px}}
+
+.adminApp {
+  --motion-ease: cubic-bezier(.2,.7,.25,1);
+  --micro: 150ms;
+  --card: 210ms;
+  --panel: 250ms;
+}
+@keyframes revealPanel {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@keyframes revealDialog {
+  from { opacity: 0; transform: scale(.97); }
+}
+@keyframes fadeIn { from { opacity: 0; } }
+.primaryButton, .secondaryButton, .dangerButton, .kpi, .formNav button, .formNav span {
+  transition: background-color var(--micro), color var(--micro), box-shadow var(--card), transform var(--micro) var(--motion-ease);
+}
+.formNav button[aria-current=step] span { background: #ede5cd; color: #173f29; }
+.formSection[data-step]:not([hidden]), .successNotice, .errorNotice, .mediaToolbar {
+  animation: revealPanel var(--card) var(--motion-ease);
+}
+.mediaDropzone {
+  position: relative;
+  justify-content: center;
+  text-align: center;
+  border-color: #a2ad99;
+  background: #f9f8f1;
+  transition: background var(--micro), border-color var(--micro);
+}
+.mediaDropzone svg { color: #365a41; transition: transform var(--card); }
+.mediaDropzone[data-over=true] { background: #e8f1e5; border-color: #335e40; }
+.mediaDropzone[data-over=true] svg { transform: translateY(-4px); }
+/* Extend the photo button hit area; folder remains an independent target. */
+.mediaDropzone .primaryButton::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+.mediaDropzone .primaryButton { position: static; transform: none; }
+.mediaDropzone .secondaryButton { position: relative; z-index: 1; }
+.mediaDropzone input[hidden] { display: none; }
+.uploadJobs { display: grid; gap: 6px; }
+.uploadJobs li {
+  border: 1px solid #d8e2d9; border-radius: 8px; background: #fafbf8;
+  display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+}
+.uploadJobs li strong { flex: 1; min-width: 0; }
+.uploadJobs li[data-state=completado] span { color: #235438; animation: revealDialog var(--card); }
+.uploadJobs li[data-state=error] { border-color: #be9487; }
+.transfer { flex-basis: 100%; height: 5px; background: #dee4da; overflow: hidden; border-radius: 8px; }
+.transfer span { display: block; height: 100%; background: #366945; transition: width var(--micro) linear; }
+.mediaToolbar { align-items: center; border: 1px solid #d5dece; border-radius: 12px; background: #faf9f2; box-shadow: 0 5px 20px #203b281a; margin-block: 12px; }
+.mediaToolbar strong { margin-inline-end: auto; }
+.mediaTile { padding: 5px; transition: box-shadow var(--card), transform var(--card) var(--motion-ease), opacity var(--micro); }
+.mediaTile[data-selected=true] { box-shadow: 0 0 0 2px #315f42; background: #edf4eb; }
+.mediaTile[data-selected=true] img { opacity: .94; }
+.mediaTile[data-dragging=true] { cursor: grabbing; opacity: .92; transform: scale(1.015); box-shadow: 0 8px 20px #193c2933; }
+.mediaTile[data-target=true] { outline: 2px dashed #527548; outline-offset: 2px; }
+.mediaPreview { border-radius: 7px; overflow: hidden; }
+.mediaPreview img { transition: transform var(--card) var(--motion-ease); }
+.mediaNumber, .coverBadge { background: #163a29ed; color: #fff; font-size: .78rem; z-index: 1; }
+.coverBadge { position: absolute; bottom: 12px; left: 12px; border-radius: 20px; padding: 5px 10px; color: #fff0c4; pointer-events: none; }
+.mediaSelect {
+  appearance: none; margin: 0; cursor: pointer; z-index: 1; width: 44px; height: 44px;
+  right: 3px; top: 3px; display: grid; place-items: center;
+}
+.mediaSelect::before { content: ""; grid-area: 1/1; border: 2px solid white; border-radius: 50%; width: 23px; height: 23px; background: #213d31aa; box-shadow: 0 1px 5px #0006; }
+.mediaSelect::after { content: "✓"; grid-area: 1/1; color: white; opacity: 0; transform: scale(.7); transition: opacity var(--micro), transform var(--micro); }
+.mediaSelect:checked::before { background: #225332; }
+.mediaSelect:checked::after { opacity: 1; transform: scale(1); }
+.mediaTile details { position: absolute; right: 9px; bottom: 9px; z-index: 2; border-radius: 10px; background: #fffdf7; box-shadow: 0 2px 12px #18312133; }
+.mediaTile details[open] { padding: 4px; }
+.mediaTile summary { list-style: none; min-width: 44px; min-height: 44px; text-align: center; line-height: 44px; font-weight: bold; cursor: pointer; }
+.mediaTile summary::-webkit-details-marker { display: none; }
+.mediaTile details button { display: block; width: 100%; }
+.mediaDialog, .deleteDialog { color: #193c29; border: 0; border-radius: 14px; background: #fffdf7; box-shadow: 0 20px 90px #07170c55; max-width: calc(100vw - 24px); }
+.mediaDialog[open], .deleteDialog[open] { animation: revealDialog var(--panel) var(--motion-ease); }
+.mediaDialog::backdrop, .deleteDialog::backdrop { background: #102219ce; backdrop-filter: blur(4px); animation: fadeIn var(--panel); }
+.mediaDialog { padding: 8px; width: min(920px, 92vw); }
+.mediaDialog img { width: 100%; max-width: 100%; height: min(68dvh, 700px); border-radius: 8px; background: #17251d; }
+.mediaDialog button { min-width: 44px; min-height: 44px; border: 1px solid #d5decf; border-radius: 50%; background: #fffdf7; color: #214a32; font-size: 20px; cursor: pointer; }
+.mediaDialog nav { display: flex; align-items: center; justify-content: center; gap: 20px; padding-top: 8px; }
+.closePreview { position: absolute; top: 15px; right: 15px; }
+.deleteDialog { padding: 24px; }
+.deleteDialog button { margin: 4px; }
+@media (hover:hover) {
+  .mediaTile:hover, .kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #243c251a; }
+  .mediaPreview:hover img { transform: scale(1.03); }
+  .primaryButton:hover, .secondaryButton:hover, .dangerButton:hover { box-shadow: 0 3px 9px #18312122; }
+}
+.primaryButton:active, .secondaryButton:active, .dangerButton:active { transform: translateY(1px); }
+@media(max-width:600px) {
+  .mediaDropzone button, .mediaToolbar strong { width: 100%; }
+  .mediaToolbar { gap: 6px; padding: 10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .adminApp *, .adminApp *::after, .adminApp *::before, .adminApp dialog::backdrop {
+    animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important;
+  }
+  .mediaTile:hover, .mediaPreview:hover img, .kpi:hover, .mediaTile[data-dragging=true], .mediaDropzone[data-over=true] svg,
+  .primaryButton:active, .secondaryButton:active, .dangerButton:active { transform: none; }
+}
