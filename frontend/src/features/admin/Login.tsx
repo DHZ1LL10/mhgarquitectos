@@ -22,8 +22,8 @@ export default function Login() {
     catch (error) { setError(error instanceof Error ? error.message : "No se pudo iniciar sesión."); }
     finally { setBusy(false); }
   }
-  return <main className={styles.loginShell}><aside className={styles.loginVisual} aria-hidden="true"><strong>MHG Arquitectos</strong></aside><section className={styles.loginContent}><div>
-    <p>MHG Arquitectos · Centro de operaciones</p><h1>Acceso administrativo</h1>
+  return <main className={styles.loginShell}><section className={styles.loginContent}><div>
+    <p className={styles.loginBrand}>MHG Arquitectos<span>Centro de operaciones</span></p><h1>Acceso administrativo</h1>
     {error && <p role="alert" className={styles.errorNotice}>{error}</p>}
     <form className={styles.form} onSubmit={submit}>
       <label className={styles.field}>Correo electrónico<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>

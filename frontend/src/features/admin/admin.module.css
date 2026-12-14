@@ -234,23 +234,54 @@
 .projectForm button { justify-self: start; }
 .metricGrid, .opsGrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); margin-bottom: 20px; }
 .opsGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); align-items: start; }
-.loginShell { display: grid; min-height: 100svh; grid-template-columns: 44% 1fr; background: #faf9f3; color: #183c29; font: 400 16px/1.5 Inter,system-ui,sans-serif; }
-.loginVisual { display: flex; align-items: end; padding: clamp(24px,4vw,72px); color: white; font: 500 clamp(2rem,4vw,4rem)/1.1 Georgia,serif; }
-@media(min-width:761px) { .loginVisual { background: linear-gradient(0deg,#0f3028cd,transparent 70%),url('/img/fachada-frente.jpg') center/cover; animation: fadeIn var(--panel); } }
-.loginContent { display: grid; align-content: center; justify-items: center; padding: clamp(24px,5vw,80px); }
-.loginContent > div { width: min(100%,420px); animation: revealPanel var(--panel) var(--motion-ease); }
-.loginContent h1 { margin: 8px 0 26px; font: 500 clamp(2rem,4vw,3.4rem)/1.12 Georgia,serif; }
-.loginContent p { margin: 0; }
-.loginContent .backLink { margin-top: 14px; }
-.loginShell :focus-visible { outline: 3px solid #aa894b; outline-offset: 3px; }
+.loginShell {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(20px,5vw,80px);
+  background: linear-gradient(100deg,#102d2466,#0b281f99),url('/img/fachada-frente.jpg') center/cover;
+  color: #faf6e8;
+  font: 400 16px/1.5 Inter,system-ui,sans-serif;
+  animation: fadeIn var(--panel);
+}
+.loginShell *, .loginShell *::before, .loginShell *::after { box-sizing: border-box; }
+.loginContent {
+  width: min(100%,490px);
+  min-width: 0;
+  padding: clamp(24px,3.5vw,48px);
+  border: 1px solid #d8c68b55;
+  border-radius: 16px;
+  background: rgba(18,55,36,.94);
+  box-shadow: 0 20px 65px #071c1a66;
+  backdrop-filter: blur(3px);
+  animation: revealPanel var(--panel) var(--motion-ease);
+}
+.loginBrand { margin: 0; font: 500 23px/1.3 Georgia,serif; }
+.loginBrand span { display: block; margin-top: 5px; color: #d6cba9; font: 400 12px/1.5 Inter,system-ui,sans-serif; letter-spacing: .08em; }
+.loginContent h1 { margin: 24px 0; font: 500 clamp(1.8rem,3vw,2.4rem)/1.15 Georgia,serif; }
+.loginContent .field { color: #f2efdf; font-size: 14px; }
+.loginContent .field input { min-height: 50px; background: #fffcf3; border-color: #c8c5b5; transition: box-shadow var(--micro),border-color var(--micro); }
+.loginContent .primaryButton { background: #e6d5a2; color: #153c27; border-color: #e6d5a2; width: 100%; }
+.loginContent .primaryButton:hover { background: #f3e6c3; }
+.loginContent .primaryButton:disabled { opacity: .65; cursor: wait; }
+.loginContent .backLink { margin-top: 16px; color: #e7dfc4; }
+.loginContent .backLink:hover { color: #fff3c8; }
+.loginContent .errorNotice { margin: 0 0 18px; background: #623e35; border: 1px solid #ad7d69; color: #fff3e9; }
+.loginShell :focus-visible { outline: 3px solid #e6c87a; outline-offset: 3px; }
+@media(max-width:760px) {
+  .loginShell { padding: 20px 18px; justify-content: center; background-image: linear-gradient(#102d2499,#0b281fbb),url('/img/fachada-frente.jpg'); }
+  .loginContent { backdrop-filter: none; }
+}
 @media(min-width:1320px) { .projectGrid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-@media(max-width:760px) { .projectGrid, .loginShell { grid-template-columns: 1fr; } .loginVisual { display: none; } }
+@media(max-width:760px) { .projectGrid { grid-template-columns: 1fr; } }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
   .projectCard:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #233c291a; }
   .projectCard:hover img { transform: scale(1.025); }
   .backLink:hover { transform: translateX(-2px); }
 }
-@media(prefers-reduced-motion:reduce) { .loginShell * { animation: none; transition: none; } }
+@media(prefers-reduced-motion:reduce) { .loginShell, .loginShell * { animation: none; transition: none; } }
 
 .dashboardHero { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding: clamp(22px,3vw,38px); margin-bottom: 22px; border: 1px solid #dce3d8; border-radius: 14px; background: #faf9f2; animation: revealPanel var(--card) var(--motion-ease); }
 .dashboardEyebrow { color: #756039; letter-spacing: .16em; font-size: 11px; font-weight: 700; }
