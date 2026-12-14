@@ -7,12 +7,20 @@ import { publicationCopy, publicationIssues, slugAfterTitleChange } from "./prop
 import { currency } from "./shared/format";
 import styles from "./admin.module.css";
 
+const constructionStatuses = [
+  "Proyecto / por iniciar", "Obra negra", "Obra gris", "Etapa final / acabados",
+  "Terminada / lista para habitar", "En remodelación", "No aplica",
+];
+
 const sections = [["general", "Información"], ["location", "Ubicación"], ["features", "Características"], ["price", "Precio"], ["photos", "Fotografías"], ["publication", "Publicación"]] as const;
 
 export default function PropertyForm({ initial, gallery, media, saving, canPublish, onSave, onCancel }: { initial: PropertyInput; gallery?: PropertyInput["images"]; media?: ReactNode; saving: boolean; canPublish: boolean; onSave: (value: PropertyInput, prepare?: boolean) => Promise<boolean>; onCancel: () => void }) {
   const [step, setStep] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(() => propertyInput(initial));
+  const [customStatus, setCustomStatus] = useState(() =>
+    Boolean(initial.features.construction_status && !constructionStatuses.includes(initial.features.construction_status))
+  );
   const slugEdited = Boolean(initial.slug);
   const [publicationError, setPublicationError] = useState("");
   const change = <K extends keyof PropertyInput>(key: K, value: PropertyInput[K]) => setDraft(previous => ({ ...previous, [key]: value }));
@@ -50,7 +58,30 @@ export default function PropertyForm({ initial, gallery, media, saving, canPubli
 
       <section className={styles.formSection} id="location" data-step="1" hidden={step !== 1}><h2>Ubicación</h2><p>La zona comercial es pública; las coordenadas son opcionales.</p><div className={styles.fieldGrid}>{([['city','Ciudad'],['state','Estado'],['neighborhood','Colonia o zona']] as const).map(([key,label]) => <label className={styles.field} key={key}>{label}<input required maxLength={key === "neighborhood" ? 160 : 120} value={draft.location[key]} onChange={event => change("location", { ...draft.location, [key]: event.target.value })}/></label>)}</div><details className={styles.advancedLocation}><summary>Ubicación avanzada</summary><p>Usa coordenadas sólo cuando exista un pin público verificado.</p><div className={styles.fieldGrid}>{([['latitude','Latitud'],['longitude','Longitud']] as const).map(([key,label]) => <label className={styles.field} key={key}>{label}<input type="number" step="any" min={key === "latitude" ? -90 : -180} max={key === "latitude" ? 90 : 180} value={draft[key] ?? ""} onChange={event => change(key, event.target.value === "" ? null : Number(event.target.value))}/></label>)}</div></details></section>
 
-      <section className={styles.formSection} id="features" data-step="2" hidden={step !== 2}><h2>Características</h2><p>Deja vacíos los datos opcionales que todavía no estén confirmados.</p><div className={styles.fieldGrid}><label className={styles.field}>Tipo<select value={draft.property_type} onChange={event => change("property_type", event.target.value as PropertyInput["property_type"])}><option value="house">Casa</option><option value="apartment">Departamento</option><option value="land">Terreno</option></select></label>{([['area_m2','Superficie (m²)',true],['construction_area_m2','Construcción (m²)',false],['land_area_m2','Terreno (m²)',false],['garden_area_m2','Jardín (m²)',false],['bedrooms','Recámaras',true],['bathrooms','Baños',true],['half_bathrooms','Medios baños',false],['parking_spaces','Estacionamientos',false],['construction_progress','Avance de obra (%)',false]] as const).map(([key,label,required]) => <label className={styles.field} key={key}>{label}<input type="number" required={required} min="0" max={key === "construction_progress" ? 100 : undefined} step={key.includes("area") ? "any" : "1"} value={draft.features[key] ?? ""} onChange={event => feature(key, event.target.value === "" ? null : Number(event.target.value))}/></label>)}<label className={styles.field}>Estado de construcción<input maxLength={200} value={draft.features.construction_status || ""} onChange={event => feature("construction_status", event.target.value || null)}/></label><label className={styles.fullField}>Distribución <small>Un elemento por línea</small><textarea value={(draft.features.distribution || []).join("\n")} onChange={event => listFeature("distribution", event.target.value)}/></label><label className={styles.fullField}>Amenidades <small>Un elemento por línea</small><textarea value={(draft.features.amenities || []).join("\n")} onChange={event => listFeature("amenities", event.target.value)}/></label></div></section>
+      <section className={styles.formSection} id="features" data-step="2" hidden={step !== 2}><h2>Características</h2><p>Deja vacíos los datos opcionales que todavía no estén confirmados.</p><div className={styles.fieldGrid}><label className={styles.field}>Tipo<select value={draft.property_type} onChange={event => change("property_type", event.target.value as PropertyInput["property_type"])}><option value="house">Casa</option><option value="apartment">Departamento</option><option value="land">Terreno</option></select></label>{([['area_m2','Superficie (m²)',true],['construction_area_m2','Construcción (m²)',false],['land_area_m2','Terreno (m²)',false],['garden_area_m2','Jardín (m²)',false],['bedrooms','Recámaras',true],['bathrooms','Baños',true],['half_bathrooms','Medios baños',false],['parking_spaces','Estacionamientos',false],['construction_progress','Avance de obra (%)',false]] as const).map(([key,label,required]) => <label className={styles.field} key={key}>{label}<input type="number" required={required} min="0" max={key === "construction_progress" ? 100 : undefined} step={key.includes("area") ? "any" : "1"} value={draft.features[key] ?? ""} onChange={event => feature(key, event.target.value === "" ? null : Number(event.target.value))}/></label>)}
+        <label className={styles.field}>Estado de construcción
+          <select value={customStatus ? "other" : draft.features.construction_status || ""} onChange={event => {
+            const value = event.target.value;
+            setCustomStatus(value === "other");
+            feature("construction_status", value === "other" ? null : value || null);
+          }}>
+            <option value="">Sin especificar</option>
+            {constructionStatuses.map(status => <option key={status} value={status}>{status}</option>)}
+            <option value="other">Otro...</option>
+          </select>
+        </label>
+        {customStatus && <label className={styles.field}>Especifica el estado de construcción
+          <input maxLength={200} value={draft.features.construction_status || ""} onChange={event => feature("construction_status", event.target.value || null)}/>
+        </label>}
+        <label className={styles.fullField}>Espacios y distribución
+          <small>Un elemento por línea. Ejemplos: Sala-comedor, Cocina, Recámara principal con baño, Cochera para 2 autos.</small>
+          <textarea defaultValue={(initial.features.distribution || []).join("\n")} onChange={event => listFeature("distribution", event.target.value)}/>
+        </label>
+        <label className={styles.fullField}>Amenidades y acabados
+          <small>Un elemento por línea. Ejemplos: Jardín privado, Alberca, Roof garden, Carpintería incluida, Acabados en mármol.</small>
+          <textarea defaultValue={(initial.features.amenities || []).join("\n")} onChange={event => listFeature("amenities", event.target.value)}/>
+        </label>
+      </div></section>
 
       <section className={styles.formSection} id="price" data-step="3" hidden={step !== 3}><h2>Precio</h2><p>El importe se mostrará en pesos mexicanos en el catálogo.</p><div className={styles.pricePreview}>{formattedPrice}<small>{draft.operation === "sale" ? "Precio de venta" : "Renta mensual"}</small></div><div className={styles.fieldGrid}><label className={styles.field}>Operación<select value={draft.operation} onChange={event => change("operation", event.target.value as PropertyInput["operation"])}><option value="sale">Venta</option><option value="rent">Renta</option></select></label><label className={styles.field}>Precio<input type="number" required min="0" max="999999999999.99" step="0.01" value={draft.price} onChange={event => change("price", event.target.value)}/></label><label className={styles.field}>Moneda<select value={draft.currency} onChange={event => change("currency", event.target.value)}><option value="MXN">MXN · Peso mexicano</option></select></label></div></section>
 
