@@ -236,43 +236,43 @@
 .opsGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); align-items: start; }
 .loginShell {
   box-sizing: border-box;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 55% 45%;
   min-height: 100svh;
-  padding: clamp(20px,5vw,80px);
-  background: linear-gradient(100deg,#102d2466,#0b281f99),url('/img/fachada-frente.jpg') center/cover;
-  color: #faf6e8;
+  background: #f7f4eb;
+  color: #183c29;
   font: 400 16px/1.5 Inter,system-ui,sans-serif;
-  animation: fadeIn var(--panel);
 }
 .loginShell *, .loginShell *::before, .loginShell *::after { box-sizing: border-box; }
-.loginContent {
-  width: min(100%,490px);
-  min-width: 0;
-  padding: clamp(24px,3.5vw,48px);
-  border: 1px solid #d8c68b55;
-  border-radius: 16px;
-  background: rgba(18,55,36,.94);
-  box-shadow: 0 20px 65px #071c1a66;
-  backdrop-filter: blur(3px);
-  animation: revealPanel var(--panel) var(--motion-ease);
+.loginPhoto {
+  position: relative;
+  background: linear-gradient(#173e2926,#102d244d),url('/img/fachada-frente.jpg') 36% center/cover;
 }
-.loginBrand { margin: 0; font: 500 23px/1.3 Georgia,serif; }
-.loginBrand span { display: block; margin-top: 5px; color: #d6cba9; font: 400 12px/1.5 Inter,system-ui,sans-serif; letter-spacing: .08em; }
-.loginContent h1 { margin: 24px 0; font: 500 clamp(1.8rem,3vw,2.4rem)/1.15 Georgia,serif; }
-.loginContent .field { color: #f2efdf; font-size: 14px; }
-.loginContent .field input { min-height: 50px; background: #fffcf3; border-color: #c8c5b5; transition: box-shadow var(--micro),border-color var(--micro); }
-.loginContent .primaryButton { background: #e6d5a2; color: #153c27; border-color: #e6d5a2; width: 100%; }
-.loginContent .primaryButton:hover { background: #f3e6c3; }
+.loginPlaque { position: absolute; left: 28px; bottom: 28px; max-width: calc(100% - 56px); padding: 20px 24px; border-radius: 10px; background: #163c29; color: #fbf5e5; }
+.loginPlaque strong { display: block; font: 500 clamp(1.25rem,2vw,1.8rem)/1.2 Georgia,serif; }
+.loginPlaque span { display: block; margin-top: 8px; color: #dec991; font-size: 13px; }
+.loginContent { display: grid; align-content: center; min-width: 0; padding: clamp(24px,4vw,70px); }
+.loginContent > div { width: min(100%,490px); margin-inline: auto; animation: revealPanel var(--panel) var(--motion-ease); }
+.loginBrand { display: flex; gap: 14px; align-items: center; margin-bottom: clamp(32px,7vh,80px); }
+.loginBrand p { margin: 0; font: 500 clamp(1.2rem,2vw,1.8rem)/1.2 Georgia,serif; }
+.loginBrand p span { display: block; margin-top: 5px; color: #59664f; font: 400 12px/1.5 Inter,system-ui,sans-serif; letter-spacing: .08em; }
+.loginMonogram { display: grid; place-items: center; flex-shrink: 0; width: 58px; height: 58px; border: 1px solid #245238; border-radius: 50%; font: 600 20px Georgia,serif; }
+.loginContent h1 { margin: 0 0 12px; font: 500 clamp(1.9rem,3vw,3.1rem)/1.12 Georgia,serif; }
+.loginSubtitle { color: #596650; margin: 0 0 32px; }
+.loginContent .field { color: #183c29; font-size: 14px; gap: 8px; }
+.loginContent .field input { min-height: 52px; background: #fff; border-color: #9ba394; transition: box-shadow var(--micro),border-color var(--micro); }
+.loginContent .primaryButton { min-height: 52px; background: #194d34; color: #fffbee; border-color: #194d34; width: 100%; }
+.loginContent .primaryButton:hover { background: #255e40; }
 .loginContent .primaryButton:disabled { opacity: .65; cursor: wait; }
-.loginContent .backLink { margin-top: 16px; color: #e7dfc4; }
-.loginContent .backLink:hover { color: #fff3c8; }
-.loginContent .errorNotice { margin: 0 0 18px; background: #623e35; border: 1px solid #ad7d69; color: #fff3e9; }
-.loginShell :focus-visible { outline: 3px solid #e6c87a; outline-offset: 3px; }
+.loginContent .backLink { margin-top: 32px; color: #245537; }
+.loginContent .backLink:hover { color: #173c29; }
+.loginContent .errorNotice { margin: 0 0 18px; }
+.loginShell :focus-visible { outline: 3px solid #a98a49; outline-offset: 3px; }
 @media(max-width:760px) {
-  .loginShell { padding: 20px 18px; justify-content: center; background-image: linear-gradient(#102d2499,#0b281fbb),url('/img/fachada-frente.jpg'); }
-  .loginContent { backdrop-filter: none; }
+  .loginShell { grid-template-columns: 1fr; }
+  .loginPhoto { display: none; }
+  .loginContent { padding: 28px 20px; }
+  .loginBrand { margin-bottom: 32px; }
 }
 @media(min-width:1320px) { .projectGrid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media(max-width:760px) { .projectGrid { grid-template-columns: 1fr; } }

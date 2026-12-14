@@ -108,7 +108,7 @@ try {
       assert.doesNotMatch(html, /type="(?:password|file)"/);
     }
     if (route === "/admin/login") {
-      assert.match(html, /Acceso administrativo/);
+      assert.match(html, /Bienvenido de nuevo/);
       assert.match(html, /type="password"/);
       assert.doesNotMatch(html, /Modo demostración|Guardar en memoria/);
     }
