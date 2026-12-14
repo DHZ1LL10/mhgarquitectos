@@ -239,7 +239,7 @@
   display: grid;
   grid-template-columns: 55% 45%;
   min-height: 100svh;
-  background: #f7f4eb;
+  background: #F3EEE3;
   color: #183c29;
   font: 400 16px/1.5 Inter,system-ui,sans-serif;
 }
@@ -260,7 +260,7 @@
 .loginContent h1 { margin: 0 0 12px; font: 500 clamp(1.9rem,3vw,3.1rem)/1.12 Georgia,serif; }
 .loginSubtitle { color: #596650; margin: 0 0 32px; }
 .loginContent .field { color: #183c29; font-size: 14px; gap: 8px; }
-.loginContent .field input { min-height: 52px; background: #fff; border-color: #9ba394; transition: box-shadow var(--micro),border-color var(--micro); }
+.loginContent .field input { min-height: 52px; background: #FFFCF4; border-color: #9ba394; transition: box-shadow var(--micro),border-color var(--micro); }
 .loginContent .primaryButton { min-height: 52px; background: #194d34; color: #fffbee; border-color: #194d34; width: 100%; }
 .loginContent .primaryButton:hover { background: #255e40; }
 .loginContent .primaryButton:disabled { opacity: .65; cursor: wait; }
