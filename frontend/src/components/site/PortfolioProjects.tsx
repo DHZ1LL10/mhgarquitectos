@@ -8,11 +8,15 @@ import type { PortfolioProject } from "@/data/portfolio";
 import { categories, cardProject, type CardProject, type ProjectSummary, type ProjectDetail } from "@/features/projects/types";
 import styles from "./portfolio.module.css";
 
+const publicCategories = [...categories].sort((a, b) =>
+  Number(b.slug === "design_construction") - Number(a.slug === "design_construction")
+);
+
 type PortfolioProjectsProps = { variant?: "featured" | "catalog"; projects: ProjectSummary[] };
 function wrapPortfolioIndex(index: number, length: number) { return length ? (index + length) % length : 0; }
 
 export default function PortfolioProjects({ variant = "catalog", projects }: PortfolioProjectsProps) {
-  const portfolioCategories = categories.map(category => ({ ...category,
+  const portfolioCategories = publicCategories.map(category => ({ ...category,
     projects: projects.filter(project => project.category === category.slug).map(cardProject),
   }));
   const [loadError, setLoadError] = useState("");
