@@ -3,12 +3,14 @@ import type { Permission, User } from "./types";
 export const permissionOrder: Permission[] = [
   "dashboard.view", "clients.view", "clients.manage", "appointments.view",
   "appointments.manage", "kitchens.view", "properties.view", "properties.manage",
-  "properties.publish", "projects.manage",
+  "properties.publish", "projects.manage", "projects.view", "projects.publish", "appointments.manage_assigned",
 ];
 
 export const permissionPresets = {
   reception: ["dashboard.view", "clients.view", "clients.manage", "appointments.view", "appointments.manage"],
   commercial: ["dashboard.view", "clients.view", "clients.manage", "appointments.view", "appointments.manage", "kitchens.view"],
+  content: ["dashboard.view", "properties.view", "properties.manage", "properties.publish", "projects.view", "projects.manage", "projects.publish"],
+  architect: ["dashboard.view", "appointments.view", "appointments.manage_assigned", "kitchens.view"],
   operations: ["dashboard.view", "appointments.view", "appointments.manage", "kitchens.view"],
 } satisfies Record<string, Permission[]>;
 
@@ -24,6 +26,9 @@ export function normalizePermissions(values: Permission[]): Permission[] {
     selected.delete("properties.manage"); selected.delete("properties.publish");
   }
   if (!selected.has("properties.manage")) selected.delete("properties.publish");
+  if (!selected.has("projects.view")) { selected.delete("projects.manage"); selected.delete("projects.publish"); }
+  if (!selected.has("projects.manage")) selected.delete("projects.publish");
+  if (!selected.has("appointments.view")) selected.delete("appointments.manage_assigned");
   return permissionOrder.filter(permission => selected.has(permission));
 }
 
@@ -37,8 +42,8 @@ export function secureTemporaryPassword(random = crypto.getRandomValues.bind(cry
 export function accessLabel(user: User): string {
   if (user.role === "owner") return "Propietario";
   for (const [key, permissions] of Object.entries(permissionPresets)) {
-    if (permissionOrder.filter(item => user.permissions.includes(item)).join() === permissions.join()) {
-      return key === "reception" ? "Recepción" : key === "commercial" ? "Comercial" : "Operaciones";
+    if (user.permissions.length === permissions.length && permissions.every(permission => user.permissions.includes(permission))) {
+      return key === "reception" ? "Recepción" : key === "commercial" ? "Comercial" : key === "content" ? "Contenido" : key === "architect" ? "Arquitecto" : "Operaciones";
     }
   }
   return "Personalizado";

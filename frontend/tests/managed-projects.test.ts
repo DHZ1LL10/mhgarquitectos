@@ -50,9 +50,9 @@ test("multipart Admin transport preserves credentials, CSRF header and native bo
 test("Admin workflows use shared incremental media and expose project permission", () => {
   const editor = read("../src/features/admin/properties/PropertyEditorView.tsx");
   assert.match(editor, /const \{ images, \.\.\.fields \} = value/);
-  assert.match(editor, /id \? fields/);
+  assert.match(editor, /savedId \? fields/);
   assert.match(editor, /MediaEditor kind="properties"/);
   assert.match(read("../src/features/admin/projects/ProjectEditor.tsx"), /MediaEditor kind="projects"/);
-  assert.match(read("../src/features/admin/shared/MediaEditor.tsx"), /for \(const \[index, file\] of queue.entries\(\)\)/);
-  assert.match(read("../src/features/admin/layout/AdminShell.tsx"), /projects.manage/);
+  assert.match(read("../src/features/admin/shared/MediaEditor.tsx"), /new UploadQueue/);
+  assert.match(read("../src/features/admin/layout/AdminShell.tsx"), /projects.view/);
 });

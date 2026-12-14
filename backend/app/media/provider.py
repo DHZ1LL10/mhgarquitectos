@@ -46,15 +46,28 @@ class CloudinaryProvider:
 
         import cloudinary.uploader
 
-        result = cloudinary.uploader.upload(
-            BytesIO(content),
-            public_id=f"{folder}/{uuid4().hex}",
-            overwrite=False,
-            resource_type="image",
-            allowed_formats=["jpg", "png", "webp"],
-            timeout=45,
-            **self.options,
-        )
+        try:
+            result = cloudinary.uploader.upload(
+                BytesIO(content),
+                public_id=f"{folder}/{uuid4().hex}",
+                overwrite=False,
+                resource_type="image",
+                allowed_formats=["jpg", "png", "webp"],
+                timeout=45,
+                **self.options,
+            )
+        except (cloudinary.exceptions.Error, OSError) as error:
+            import logging
+
+            from fastapi import HTTPException
+
+            logging.getLogger(__name__).warning(
+                "media_provider_failure type=%s", type(error).__name__
+            )
+            raise HTTPException(
+                503, "No pudimos guardar esta fotografía. Inténtalo nuevamente."
+            ) from None
+
         return StoredImage(**{key: result[key] for key in StoredImage.__dataclass_fields__})
 
     def destroy(self, public_id: str) -> None:

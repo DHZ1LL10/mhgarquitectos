@@ -42,6 +42,7 @@ export default function DashboardView() {
 
   return <>
     <PageHeader eyebrow="Operación comercial" title={`Buen día, ${user.full_name.split(" ")[0]}`} description="Resumen accionable de solicitudes, agenda y seguimiento comercial." actions={<button className={styles.secondaryButton} onClick={reload}>Actualizar</button>} />
+    <div className={styles.filters}>{can(user, "properties.manage") && <Link className={styles.primaryButton} href="/admin/propiedades/nueva">+ Nueva propiedad</Link>}{can(user, "projects.manage") && <Link className={styles.primaryButton} href="/admin/proyectos/nuevo">+ Nuevo proyecto</Link>}</div>
     {busy && !dashboard.data ? <LoadingState rows={6} /> : error ? <ErrorState message={error} retry={reload} /> : <>
       <section className={styles.kpiGrid} aria-label="Indicadores clave">{metrics.map(metric => <Link className={styles.kpi} href={metric.href} key={metric.label}><span className={styles.kpiHeading}><Icon name={metric.icon} size={18}/>{metric.label}</span><strong>{metric.value}</strong><small>{metric.micro} <Icon name="arrow" size={14}/></small></Link>)}</section>
       <div className={styles.sectionGrid}>

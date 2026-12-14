@@ -1,13 +1,36 @@
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import select
 
+from app.auth.audit import record_audit
 from app.auth.security import enforce_public_rate_limit
-from app.dependencies import Configuration, Database, require_permission
+from app.common import InputModel
+from app.dependencies import AuthenticatedUser, Configuration, Database, require_permission
 from app.kitchen_configurations.models import KitchenConfiguration
 from app.kitchen_configurations.schemas import KitchenCreate, KitchenOutput
 
 router = APIRouter(prefix="/kitchen-configurations", tags=["Kitchen configurations"])
+
+
+class WorkflowInput(InputModel):
+    workflow_status: Literal["pending", "in_progress", "completed"]
+
+
+@router.patch("/{id}/workflow", dependencies=[Depends(require_permission("kitchens.view"))])
+def update_workflow(id: UUID, payload: WorkflowInput, db: Database, actor: AuthenticatedUser):
+    item = db.scalar(
+        select(KitchenConfiguration).where(KitchenConfiguration.id == id).with_for_update()
+    )
+    if not item:
+        raise HTTPException(404, "Cotización no encontrada")
+    if actor.role != "owner" and item.assigned_user_id != actor.id:
+        raise HTTPException(403, "Sólo puedes modificar cotizaciones asignadas a ti")
+    item.workflow_status = payload.workflow_status
+    record_audit(db, actor, "KITCHEN_WORKFLOW_UPDATED", "kitchen", item.id, payload.model_dump())
+    db.commit()
+    return {"ok": True}
 
 
 @router.post(

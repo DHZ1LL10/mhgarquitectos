@@ -229,7 +229,11 @@ def test_staff_permission_is_checked_on_each_request(anonymous_client, connectio
     with Session(bind=connection, join_transaction_mode="create_savepoint") as db:
         from app.auth.models import AdminUser
 
-        db.get(AdminUser, user.id).permissions = ["projects.manage"]
+        db.get(AdminUser, user.id).permissions = [
+            "projects.view",
+            "projects.manage",
+            "projects.publish",
+        ]
         db.commit()
     assert anonymous_client.get("/api/v1/admin/projects").status_code == 200
     project = create_project(anonymous_client)

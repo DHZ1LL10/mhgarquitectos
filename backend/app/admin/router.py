@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -30,11 +31,14 @@ class LeadDetails(LeadOutput):
 
 
 class AppointmentDetails(AppointmentOutput):
+    assigned_user_id: UUID | None = None
     leads: list[LeadDetails]
     submission: SubmissionReference | None = None
 
 
 class KitchenDetails(KitchenOutput):
+    workflow_status: str | None = None
+    assigned_user_id: UUID | None = None
     leads: list[LeadDetails]
     appointments: list[AppointmentOutput]
     submission: SubmissionReference | None = None
@@ -75,6 +79,7 @@ def appointment_details(db: Database, item: Appointment) -> AppointmentDetails:
     )
     return AppointmentDetails(
         **AppointmentOutput.model_validate(item).model_dump(),
+        assigned_user_id=item.assigned_user_id,
         leads=[
             LeadDetails(
                 **LeadOutput.model_validate(lead).model_dump(),
@@ -105,6 +110,8 @@ def kitchen_details(db: Database, item: KitchenConfiguration) -> KitchenDetails:
     )
     return KitchenDetails(
         **KitchenOutput.model_validate(item).model_dump(),
+        workflow_status=item.workflow_status,
+        assigned_user_id=item.assigned_user_id,
         leads=[
             LeadDetails(
                 **LeadOutput.model_validate(lead).model_dump(),
@@ -262,7 +269,14 @@ def lead(id: UUID, db: Database):
     response_model=list[AppointmentDetails],
     dependencies=[Depends(require_permission("appointments.view"))],
 )
-def appointments(db: Database, limit: int = Query(25, ge=1, le=100), offset: int = Query(0, ge=0)):
+def appointments(
+    db: Database,
+    actor: AuthenticatedUser,
+    limit: int = Query(25, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    scope: Literal["mine", "all"] = "all",
+    assigned_user_id: UUID | None = None,
+):
     priority = case(
         (Appointment.status == "pending_confirmation", 0),
         (Appointment.status == "requested", 1),
@@ -272,6 +286,13 @@ def appointments(db: Database, limit: int = Query(25, ge=1, le=100), offset: int
     )
     items = db.scalars(
         select(Appointment)
+        .where(
+            Appointment.assigned_user_id == actor.id
+            if scope == "mine"
+            else Appointment.assigned_user_id == assigned_user_id
+            if assigned_user_id
+            else True
+        )
         .order_by(priority, Appointment.requested_datetime.asc(), Appointment.id)
         .limit(limit)
         .offset(offset)
@@ -284,6 +305,7 @@ def appointments(db: Database, limit: int = Query(25, ge=1, le=100), offset: int
     return [
         AppointmentDetails(
             **AppointmentOutput.model_validate(item).model_dump(),
+            assigned_user_id=item.assigned_user_id,
             leads=[
                 LeadDetails(
                     **LeadOutput.model_validate(lead).model_dump(),
@@ -321,9 +343,23 @@ def appointment(id: UUID, db: Database):
     response_model=list[KitchenDetails],
     dependencies=[Depends(require_permission("kitchens.view"))],
 )
-def kitchens(db: Database, limit: int = Query(25, ge=1, le=100), offset: int = Query(0, ge=0)):
+def kitchens(
+    db: Database,
+    actor: AuthenticatedUser,
+    limit: int = Query(25, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    scope: Literal["mine", "all"] = "all",
+    assigned_user_id: UUID | None = None,
+):
     items = db.scalars(
         select(KitchenConfiguration)
+        .where(
+            KitchenConfiguration.assigned_user_id == actor.id
+            if scope == "mine"
+            else KitchenConfiguration.assigned_user_id == assigned_user_id
+            if assigned_user_id
+            else True
+        )
         .order_by(KitchenConfiguration.created_at.desc(), KitchenConfiguration.id)
         .limit(limit)
         .offset(offset)
@@ -343,6 +379,8 @@ def kitchens(db: Database, limit: int = Query(25, ge=1, le=100), offset: int = Q
     return [
         KitchenDetails(
             **KitchenOutput.model_validate(item).model_dump(),
+            workflow_status=item.workflow_status,
+            assigned_user_id=item.assigned_user_id,
             leads=[
                 LeadDetails(
                     **LeadOutput.model_validate(lead).model_dump(),

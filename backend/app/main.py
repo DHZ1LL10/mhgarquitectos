@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app import models  # noqa: F401 - register all mappings
+from app.admin.assignments import router as assignments_router
 from app.admin.router import router as management_router
 from app.appointments.router import router as appointments_router
 from app.auth.router import router as auth_router
@@ -45,6 +46,7 @@ def create_app(configuration: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Content-Type", "X-MHG-Admin", "Idempotency-Key"],
         allow_credentials=True,
+        expose_headers=["Retry-After"],
     )
     application.add_middleware(SecurityHeadersMiddleware)
     application.add_middleware(
@@ -84,6 +86,7 @@ def create_app(configuration: Settings | None = None) -> FastAPI:
         auth_router,
         users_router,
         management_router,
+        assignments_router,
         projects_admin_router,
         media_router,
         projects_public_router,

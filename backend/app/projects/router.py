@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 
 from app.auth.audit import record_audit
+from app.auth.permissions import has_permission
 from app.dependencies import AuthenticatedUser, Database, require_permission
 from app.projects.models import Project, ProjectImage
 from app.projects.schemas import Category, ProjectDetail, ProjectInput, ProjectSummary
@@ -14,7 +15,7 @@ public_router = APIRouter(prefix="/projects", tags=["Projects"])
 admin_router = APIRouter(
     prefix="/admin/projects",
     tags=["Projects admin"],
-    dependencies=[Depends(require_permission("projects.manage"))],
+    dependencies=[Depends(require_permission("projects.view"))],
 )
 
 
@@ -138,6 +139,12 @@ def validate_publication(db, item):
 
 @admin_router.post("", response_model=ProjectDetail, status_code=201)
 def create(payload: ProjectInput, db: Database, actor: AuthenticatedUser):
+    if not has_permission(actor.role, actor.permissions, "projects.manage"):
+        raise HTTPException(403, "Missing permission: projects.manage")
+    if payload.status == "published" and not has_permission(
+        actor.role, actor.permissions, "projects.publish"
+    ):
+        raise HTTPException(403, "Missing permission: projects.publish")
     normalized = (
         unicodedata.normalize("NFKD", payload.name).encode("ascii", "ignore").decode().lower()
     )
@@ -155,6 +162,12 @@ def create(payload: ProjectInput, db: Database, actor: AuthenticatedUser):
 @admin_router.patch("/{id}", response_model=ProjectDetail)
 def update(id: UUID, payload: ProjectInput, db: Database, actor: AuthenticatedUser):
     item = get_item(db, id)
+    if not has_permission(actor.role, actor.permissions, "projects.manage"):
+        raise HTTPException(403, "Missing permission: projects.manage")
+    if (item.status == "published" or payload.status == "published") and not has_permission(
+        actor.role, actor.permissions, "projects.publish"
+    ):
+        raise HTTPException(403, "Missing permission: projects.publish")
     previous = item.status
     for key, value in payload.model_dump().items():
         setattr(item, key, value)
