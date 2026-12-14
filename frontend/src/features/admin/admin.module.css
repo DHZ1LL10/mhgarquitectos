@@ -111,7 +111,7 @@
 .formNav button[aria-current=step] { background:#173f29; color:white; }.formSection[hidden] { display:none; }
 @media(max-width:760px){.formActions{flex-wrap:wrap;bottom:0}.formActions>span{flex-basis:100%}.fieldGrid{grid-template-columns:1fr}.mainContent{padding:16px}.sidebarNav a{min-height:48px}}
 
-.adminApp {
+.adminApp, .loginShell {
   --motion-ease: cubic-bezier(.2,.7,.25,1);
   --micro: 150ms;
   --card: 210ms;
@@ -208,3 +208,46 @@
   .mediaTile:hover, .mediaPreview:hover img, .kpi:hover, .mediaTile[data-dragging=true], .mediaDropzone[data-over=true] svg,
   .primaryButton:active, .secondaryButton:active, .dangerButton:active { transform: none; }
 }
+
+.projectTools, .quickActions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
+.quickActions:empty { display: none; }
+.projectTools { padding: 16px; background: #fffdf8; border: 1px solid #dbe2d9; border-radius: 12px; }
+.projectTools .fieldGrid { flex: 1 1 320px; min-width: 0; margin: 0; }
+.projectTools > a { order: 1; }
+.projectTools label span { display: inline-flex; align-items: center; gap: 6px; }
+.projectGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.projectCard { overflow: hidden; background: white; border: 1px solid #d9e2da; border-radius: 14px; transition: transform var(--card), box-shadow var(--card); }
+.projectCover { aspect-ratio: 16/10; overflow: hidden; display: grid; place-items: center; background: #eceee5; color: #435a49; }
+.projectCover img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--card) var(--motion-ease); }
+.projectBody { display: grid; justify-items: start; gap: 8px; padding: 18px; overflow-wrap: anywhere; }
+.projectBody h2 { font: 500 1.4rem/1.2 Georgia,serif; color: #173f29; margin: 0; }
+.projectBody p { margin: 0; }
+.projectBody small { color: #59665d; }
+.projectBadges { display: flex; flex-wrap: wrap; gap: 5px; }
+.projectBadges span { border-radius: 20px; padding: 3px 9px; color: #645129; background: #f4ecd8; }
+.projectBadges [data-published=true] { background: #e4efe5; color: #244e33; }
+.projectBadges [data-published=false] { background: #eef0ec; color: #4b574e; }
+.backLink { display: inline-flex; align-items: center; min-height: 44px; color: #245237; font-weight: 600; text-decoration: none; transition: transform var(--micro); }
+.projectForm { margin-bottom: 24px; animation: revealPanel var(--card) var(--motion-ease); }
+.projectForm fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.projectForm .formSection { display: grid; gap: 14px; }
+.projectForm button { justify-self: start; }
+.metricGrid, .opsGrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); margin-bottom: 20px; }
+.opsGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); align-items: start; }
+.loginShell { display: grid; min-height: 100svh; grid-template-columns: 44% 1fr; background: #faf9f3; color: #183c29; font: 400 16px/1.5 Inter,system-ui,sans-serif; }
+.loginVisual { display: flex; align-items: end; padding: clamp(24px,4vw,72px); color: white; font: 500 clamp(2rem,4vw,4rem)/1.1 Georgia,serif; }
+@media(min-width:761px) { .loginVisual { background: linear-gradient(0deg,#0f3028cd,transparent 70%),url('/img/fachada-frente.jpg') center/cover; animation: fadeIn var(--panel); } }
+.loginContent { display: grid; align-content: center; justify-items: center; padding: clamp(24px,5vw,80px); }
+.loginContent > div { width: min(100%,420px); animation: revealPanel var(--panel) var(--motion-ease); }
+.loginContent h1 { margin: 8px 0 26px; font: 500 clamp(2rem,4vw,3.4rem)/1.12 Georgia,serif; }
+.loginContent p { margin: 0; }
+.loginContent .backLink { margin-top: 14px; }
+.loginShell :focus-visible { outline: 3px solid #aa894b; outline-offset: 3px; }
+@media(min-width:1320px) { .projectGrid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media(max-width:760px) { .projectGrid, .loginShell { grid-template-columns: 1fr; } .loginVisual { display: none; } }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .projectCard:hover { transform: translateY(-2px); box-shadow: 0 6px 18px #233c291a; }
+  .projectCard:hover img { transform: scale(1.025); }
+  .backLink:hover { transform: translateX(-2px); }
+}
+@media(prefers-reduced-motion:reduce) { .loginShell * { animation: none; transition: none; } }

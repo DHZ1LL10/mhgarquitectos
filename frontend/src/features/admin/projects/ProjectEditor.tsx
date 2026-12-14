@@ -30,8 +30,8 @@ function EditorForm({ initial, id, editable, canPublish }: { editable: boolean; 
       router.push(`/admin/proyectos/${value.id}`); router.refresh();
     } catch (reason) { setError(handleError(reason)); } finally { setBusy(false); }
   }
-  return <><Link href="/admin/proyectos">← Volver a proyectos</Link><PageHeader eyebrow="Portfolio" title={id ? "Editar proyecto" : "Nuevo proyecto"} description="Guarda primero los datos y añade las fotografías en la galería."/>
-    <form onSubmit={save}><fieldset disabled={busy || !editable} className={styles.form}><section className={styles.formSection}><h2>Información</h2>
+  return <><Link className={styles.backLink} href="/admin/proyectos">← Proyectos</Link><PageHeader eyebrow="Portfolio" title={id ? "Editar proyecto" : "Nuevo proyecto"} description="Guarda primero los datos y añade las fotografías en la galería."/>
+    <form className={styles.projectForm} onSubmit={save}><fieldset disabled={busy || !editable} className={styles.form}><section className={styles.formSection}><h2>Información</h2>
       <label className={styles.field}>Nombre<input required maxLength={200} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })}/></label>
       <label className={styles.field}>Categoría<select value={draft.category} onChange={e => setDraft({ ...draft, category: e.target.value as ProjectDetail["category"] })}>{categories.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}</select></label>
       <label className={styles.field}>Descripción breve<textarea required maxLength={500} value={draft.short_description} onChange={e => setDraft({ ...draft, short_description: e.target.value })}/></label>
