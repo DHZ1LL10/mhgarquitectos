@@ -24,7 +24,7 @@ export default function Login() {
   }
   return <main className={styles.loginShell}>
     <aside className={styles.loginPhoto} aria-label="Fachada de MHG Arquitectos">
-      <div className={styles.loginPlaque}><strong>Diseñamos y construimos</strong><span>mhgarquitectos.com</span></div>
+      <div className={styles.loginPlaque}><strong>Diseñamos. Construimos. Equipamos.</strong><span>mhgarquitectos.com</span></div>
     </aside><section className={styles.loginContent}><div>
     <header className={styles.loginBrand}><span className={styles.loginMonogram} aria-hidden="true">MHG</span><p>MHG Arquitectos<span>Centro de operaciones</span></p></header>
     <h1>Bienvenido de nuevo</h1><p className={styles.loginSubtitle}>Acceso exclusivo para el equipo administrativo.</p>
