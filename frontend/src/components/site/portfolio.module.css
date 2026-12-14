@@ -1,6 +1,6 @@
 .tabs {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   gap: clamp(1.5rem, 5vw, 4.5rem);
   margin: 2.2rem auto 3.25rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);

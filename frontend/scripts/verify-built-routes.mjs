@@ -36,6 +36,11 @@ try {
   }
   assert.ok(ready, `Server did not start: ${logs}`);
 
+  // Editors can promote any gallery image to cover after bootstrap.
+  const coverResponse = await fetch(`${process.env.PROPERTY_API_BASE_URL}/projects?limit=100`);
+  assert.ok(coverResponse.ok, "public project summaries");
+  const currentCovers = new Set((await coverResponse.json()).map(project => project.cover_image?.secure_url));
+
   for (const route of ["/", "/index.html", "/proyectos", "/propiedades", "/propiedades/residencia-mata-larga-fortin", "/admin", "/admin/clientes", "/admin/clientes/00000000-0000-0000-0000-000000000001", "/admin/citas", "/admin/citas/00000000-0000-0000-0000-000000000001", "/admin/cocinas", "/admin/cocinas/00000000-0000-0000-0000-000000000001", "/admin/propiedades", "/admin/propiedades/nueva", "/admin/propiedades/00000000-0000-0000-0000-000000000001", "/admin/usuarios", "/admin/usuarios/nuevo", "/admin/usuarios/00000000-0000-0000-0000-000000000001", "/admin/cambiar-contrasena", "/admin/login", "/admin/proyectos", "/admin/proyectos/nuevo", "/admin/proyectos/00000000-0000-0000-0000-000000000001"]) {
     const response = await get(route);
     assert.equal(response.status, 200, route);
@@ -43,7 +48,7 @@ try {
     const html = withoutScripts(fullHtml);
     if (["/", "/index.html", "/proyectos"].includes(route)) {
       for (const project of portfolioCategories.flatMap(category => category.projects)) {
-        for (const image of project.images.filter(image => image.src !== project.coverImage.src)) {
+        for (const image of project.images.filter(image => image.src !== project.coverImage.src && !currentCovers.has(image.src))) {
           assert.ok(!fullHtml.includes(image.src), `${route}: detail gallery leaked into HTML/RSC`);
         }
       }
@@ -64,7 +69,8 @@ try {
       for (let index = 1; index < sectionIds.length; index++) assert.ok(html.indexOf(`id="${sectionIds[index - 1]}"`) < html.indexOf(`id="${sectionIds[index]}"`), `${route}: section order`);
       assert.match(html, /href="\/cocina-customizer\.html"/);
       assert.match(html, /href="\/propiedades"/);
-      assert.equal([...html.matchAll(/portfolio-project-card/g)].length, 9);
+      assert.match(html, /id="portfolio-panel-design_construction"/);
+      assert.equal([...html.matchAll(/portfolio-project-card/g)].length, 4);
       assert.equal([...html.matchAll(/role="tab"/g)].length, 2);
       assert.match(html, /Cocina y mobiliario/);
       assert.match(html, /Diseño y construcción/);
@@ -72,7 +78,8 @@ try {
       assert.match(html, /Ver todos los proyectos/);
     }
     if (route === "/proyectos") {
-      assert.equal([...html.matchAll(/portfolio-project-card/g)].length, 20);
+      assert.match(html, /id="portfolio-panel-design_construction"/);
+      assert.equal([...html.matchAll(/portfolio-project-card/g)].length, 4);
       assert.equal([...html.matchAll(/role="tab"/g)].length, 2);
       assert.match(html, /Cocina y mobiliario/);
       assert.match(html, /Diseño y construcción/);
