@@ -14,7 +14,9 @@ test("gallery keeps explicit selection, cover, confirmed bulk deletion and acces
   const media = readFileSync(new URL("../src/features/admin/shared/MediaEditor.tsx", import.meta.url), "utf8");
   assert.match(media, /checked=\{selected.includes\(image.id\)\}/);
   assert.match(media, /selected.length === 1/);
-  assert.match(media, /window.confirm/);
+  assert.match(media, /confirmDelete\.current\?\.showModal/);
+  assert.equal((media.match(/action\("remove"\)/g) || []).length, 1);
+  assert.match(media, /confirmDelete\.current\?\.close\(\); void action\("remove"\)/);
   assert.match(media, /for \(const imageId of selected\)/);
   assert.match(media, /completed\+\+/);
   assert.match(media, /setSelected\(previous => previous.filter/);
