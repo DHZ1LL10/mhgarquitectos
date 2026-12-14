@@ -251,3 +251,26 @@
   .backLink:hover { transform: translateX(-2px); }
 }
 @media(prefers-reduced-motion:reduce) { .loginShell * { animation: none; transition: none; } }
+
+.dashboardHero { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding: clamp(22px,3vw,38px); margin-bottom: 22px; border: 1px solid #dce3d8; border-radius: 14px; background: #faf9f2; animation: revealPanel var(--card) var(--motion-ease); }
+.dashboardEyebrow { color: #756039; letter-spacing: .16em; font-size: 11px; font-weight: 700; }
+.dashboardHero h1 { font: 500 clamp(1.8rem,3vw,2.7rem)/1.15 Georgia,serif; color: #173f29; margin: 10px 0; }
+.dashboardHero p { color: #4e6053; margin: 0; }
+.dashboardHero .quickActions { margin: 20px 0 0; }
+.dashboardHero a { display: inline-flex; align-items: center; gap: 8px; }
+.dashboardMetrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 16px; margin-bottom: 22px; }
+.dashboardMetrics .kpi { border-top: 2px solid #b8a16b; box-shadow: 0 2px 8px #183b2810; }
+.recentProjects { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.recentProject { overflow: hidden; border: 1px solid #dbe2d7; border-radius: 10px; text-decoration: none; color: #173f29; background: #fffdf8; transition: transform var(--card),box-shadow var(--card); }
+.recentCover { position: relative; aspect-ratio: 16/10; display: grid; place-items: center; background: #ecede3; overflow: hidden; }
+.recentCover img { width: 100%; height: 100%; object-fit: cover; }
+.recentStatus { position: absolute; bottom: 10px; left: 10px; padding: 4px 10px; border-radius: 20px; background: #f9f6e9f2; color: #234c32; font-size: 12px; }
+.recentBody { padding: 16px; overflow-wrap: anywhere; }
+.recentBody h3 { font: 500 1.25rem/1.25 Georgia,serif; margin: 0 0 8px; }
+.recentBody p { color: #58685d; font-size: 13px; margin: 0 0 12px; }
+.recentBody small { display: flex; justify-content: space-between; align-items: center; }
+.activityIcon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; color: #31573d; background: #ecf1e8; }
+.activityType { display: inline-block; margin-inline-start: 8px; padding: 2px 7px; border-radius: 12px; color: #6c5934; background: #f5eedb; font-size: 10px; }
+@media(min-width:1100px) { .dashboardHero { background: linear-gradient(90deg,#faf9f2 42%,#faf9f2d9),url('/img/fachada-frente.jpg') right center/55% auto no-repeat; } }
+@media(max-width:760px) { .recentProjects { grid-template-columns: 1fr; } .dashboardHero .quickActions a { width: 100%; } }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) { .recentProject:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #203e2920; } }
